@@ -14,6 +14,10 @@ TEST_CASE ("Plugin instance", "[instance]")
 
     SECTION ("name")
     {
+        // The plugin has been renamed from the template's placeholder identity. Assert the
+        // concrete display name so a botched rename.sh (leftover "Indie Plugin Template") is caught.
+        CHECK_THAT (testPlugin.getName().toStdString(),
+            Catch::Matchers::Equals ("Indie Slap"));
         CHECK_THAT (testPlugin.getName().toStdString(),
             Catch::Matchers::Equals (JucePlugin_Name));
     }

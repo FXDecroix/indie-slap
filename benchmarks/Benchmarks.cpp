@@ -30,3 +30,28 @@ TEST_CASE ("Boot performance")
         });
     };
 }
+
+TEST_CASE ("processBlock performance")
+{
+    BENCHMARK_ADVANCED ("Slapback processBlock (512 frames, stereo)")
+    (Catch::Benchmark::Chronometer meter)
+    {
+        constexpr int blockSize = 512;
+
+        PluginProcessor plugin;
+        plugin.prepareToPlay (48000.0, blockSize);
+
+        juce::AudioBuffer<float> buffer (2, blockSize);
+        juce::Random rng;
+        for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+            for (int i = 0; i < blockSize; ++i)
+                buffer.setSample (ch, i, rng.nextFloat() * 2.0f - 1.0f);
+
+        juce::MidiBuffer midi;
+
+        meter.measure ([&] (int /* i */) {
+            plugin.processBlock (buffer, midi);
+            return buffer.getSample (0, 0);
+        });
+    };
+}
