@@ -16,11 +16,21 @@ public:
     void resized() override;
 
 private:
+    using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
+
+    // One labelled rotary control bound to an APVTS parameter.
+    struct ParamKnob
+    {
+        juce::Slider slider;
+        juce::Label  label;
+        std::unique_ptr<SliderAttachment> attachment;
+    };
+
+    void addKnob (ParamKnob& knob, const juce::String& paramID, const juce::String& text);
+
     PluginProcessor& processorRef;
 
-    juce::Slider gainSlider;
-    juce::Label  gainLabel { {}, "Gain" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> gainAttachment;
+    ParamKnob timeKnob, repeatsKnob, toneKnob, wobbleKnob, widthKnob, mixKnob;
 
     std::unique_ptr<melatonin::Inspector> inspector;
     juce::TextButton inspectButton { "Inspect the UI" };
